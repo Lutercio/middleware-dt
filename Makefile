@@ -6,7 +6,7 @@ SIMULATOR_CONTEXT ?= $(shell if [ -d ./iot_simulator ]; then echo ./iot_simulato
 CLIENT_CONTEXT ?= $(shell if [ -d ./middts-client ]; then echo ./middts-client; elif [ -d ../middts-client ]; then echo ../middts-client; else echo ""; fi)
 COMPOSE_WITH_CONTEXT = SIMULATOR_CONTEXT="$(SIMULATOR_CONTEXT)" CLIENT_CONTEXT="$(CLIENT_CONTEXT)" $(COMPOSE)
 
-.PHONY: help deps build-with-deps ensure-simulator-context ensure-client-context ensure-build-contexts build build-refresh build-nocache up down restart logs migrate collectstatic shell sim-up sim-down client-up client-down client-build update db-backup deploy clean fullclean prune-safe prune-all space-report seed-house reset-house seed-gateway discover-gateways discover-devices seed-house-devices
+.PHONY: help deps build-with-deps ensure-simulator-context ensure-client-context ensure-build-contexts build build-refresh build-nocache up down restart logs migrate collectstatic shell sim-up sim-down client-up client-down client-build tb-up tb-down up-robafis down-robafis seed-robafis seed-robafis-devices reset-robafis vv-medicoes vv-comparar vv-test update db-backup deploy clean fullclean prune-safe prune-all space-report seed-house reset-house seed-gateway discover-gateways discover-devices seed-house-devices
 
 help:
 	@echo "Usage: make <target>"
@@ -203,6 +203,38 @@ reset-house:
 
 seed-house: seed-gateway
 	$(COMPOSE) exec -T middleware python manage.py load_house_scenario --base-url http://localhost:8000 $(ARGS)
+
+tb-up:
+	$(COMPOSE) --profile thingsboard up -d thingsboard
+
+tb-down:
+	$(COMPOSE) --profile thingsboard stop thingsboard || true
+
+up-robafis: ensure-build-contexts
+	$(COMPOSE_WITH_CONTEXT) --profile thingsboard --profile simulator --profile client up -d
+
+down-robafis:
+	$(COMPOSE_WITH_CONTEXT) --profile thingsboard --profile simulator --profile client down --remove-orphans
+
+seed-robafis: seed-gateway
+	$(COMPOSE) exec -T middleware python manage.py load_robafis_scenario --base-url http://localhost:8000 --with-instances --bind-devices $(ARGS)
+
+seed-robafis-devices:
+	$(COMPOSE_WITH_CONTEXT) --profile simulator exec -T simulator python manage.py import_devices_from_json /iot_simulator/colonyafis.json --system "ColonyAFIS" --replicas 1
+
+reset-robafis:
+	$(COMPOSE) exec -T middleware python manage.py load_robafis_scenario --base-url http://localhost:8000 --reset $(ARGS)
+
+vv-medicoes:
+	$(COMPOSE) exec -T middleware python robafis/executar_medicoes.py --simulator-url http://simulator:8001 --middts-url http://localhost:8000 --influx-url http://influxdb:8086 --check-flux $(ARGS)
+
+vv-comparar:
+	$(COMPOSE) exec -T middleware python robafis/comparar_baseline.py $(ARGS)
+
+vv-test:
+	$(COMPOSE) exec -T middleware python manage.py test facade orchestrator
+	$(COMPOSE) exec -T middleware python scenarios/test_robafis_scenario.py
+	$(COMPOSE) exec -T middleware python robafis/test_comparar_baseline.py
 
 # Simple healthcheck for main services
 healthcheck:

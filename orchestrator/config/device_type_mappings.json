@@ -21,5 +21,37 @@
   ],
   "Pool": [
     {"name": "status", "type": "Boolean", "rpc_read_method": "checkStatus", "rpc_write_method": "switchPool"}
+  ],
+  "ColonyRobot": [
+    {"name": "missionState", "type": "String"},
+    {"name": "resourceType", "type": "String"},
+    {"name": "targetZone", "type": "String"},
+    {"name": "environmentState", "type": "String"},
+    {"name": "motionState", "type": "String"},
+    {"name": "faultReason", "type": "String"},
+    {"name": "resumeRequired", "type": "Boolean"},
+    {"name": "stopRequested", "type": "Boolean", "rpc_read_method": "checkStatus", "rpc_write_method": "setStopRequested"},
+    {"name": "missionActive", "type": "Boolean", "rpc_read_method": "checkStatus", "rpc_write_method": "setMissionActive"}
+  ],
+  "Robot": [
+    {"name": "missionState", "type": "String"},
+    {"name": "resourceType", "type": "String"},
+    {"name": "targetZone", "type": "String"},
+    {"name": "environmentState", "type": "String"},
+    {"name": "motionState", "type": "String"},
+    {"name": "faultReason", "type": "String"},
+    {"name": "resumeRequired", "type": "Boolean"},
+    {"name": "stopRequested", "type": "Boolean", "rpc_read_method": "checkStatus", "rpc_write_method": "setStopRequested"},
+    {"name": "missionActive", "type": "Boolean", "rpc_read_method": "checkStatus", "rpc_write_method": "setMissionActive"}
+  ],
+  "ColonyZone": [
+    {"name": "zoneState", "type": "String"},
+    {"name": "occupiedBy", "type": "String"},
+    {"name": "occupancyDurationMs", "type": "Double"}
+  ],
+  "Zone": [
+    {"name": "zoneState", "type": "String"},
+    {"name": "occupiedBy", "type": "String"},
+    {"name": "occupancyDurationMs", "type": "Double"}
   ]
 }

@@ -140,6 +140,10 @@ services:
       # Neo4j/Cypher execution tuning
       CYPHER_QUERY_TIMEOUT: ${CYPHER_QUERY_TIMEOUT:-30}
       CYPHER_QUERY_MAX_ROWS: ${CYPHER_QUERY_MAX_ROWS:-1000}
+      # RPC network profile tuning (urllc, embb, best_effort, wifi_arena, degraded_rf)
+      NETWORK_PROFILE: ${NETWORK_PROFILE:-urllc}
+      M2S_RPC_TIMEOUT_S: ${M2S_RPC_TIMEOUT_S:-}
+      M2S_RPC_RETRIES: ${M2S_RPC_RETRIES:-}
     env_file:
       - .env
     healthcheck:
@@ -211,6 +215,9 @@ services:
       RANDOMIZE: ${RANDOMIZE:-1}
       USE_MEMORY_STATE: ${USE_MEMORY_STATE:-1}
       SIMULATOR_AUTO_START: ${SIMULATOR_AUTO_START:-1}
+      MIDDTS_API_URL: ${SIMULATOR_MIDDTS_API_URL:-http://middleware:8000/api}
+      MIDDTS_API_USERNAME: ${MIDDTS_API_USERNAME:-middts}
+      MIDDTS_API_PASSWORD: ${MIDDTS_API_PASSWORD:-middts123}
     ports:
       - "${SIMULATOR_PORT:-8001}:8001"
     restart: unless-stopped
@@ -271,6 +278,30 @@ services:
       timeout: 10s
       retries: 6
 
+  thingsboard:
+    profiles: ["thingsboard"]
+    image: ${THINGSBOARD_IMAGE:-thingsboard/tb-postgres:latest}
+    container_name: middts_thingsboard
+    ports:
+      - "${THINGSBOARD_HTTP_PORT:-9090}:9090"
+      - "${THINGSBOARD_MQTT_PORT:-1883}:1883"
+    environment:
+      TB_QUEUE_TYPE: in-memory
+    volumes:
+      - tb_data:/data
+      - tb_logs:/var/log/thingsboard
+    networks:
+      middts_net:
+        aliases:
+          - thingsboard.local
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9090/login >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+      start_period: 90s
+
 networks:
   middts_net:
     driver: bridge
@@ -283,3 +314,5 @@ volumes:
   neo4j_data:
   client_data:
   simulator_data:
+  tb_data:
+  tb_logs:

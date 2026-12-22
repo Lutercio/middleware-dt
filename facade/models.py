@@ -233,7 +233,7 @@ class InactivityType(Enum):
     TIMEOUT = "timeout"  # Tempo limite excedido sem resposta
 
 class Property(models.Model):
-    TYPE_CHOICES = (("Boolean", "Boolean"), ("Integer", "Integer", ),("Double", "Double",))
+    TYPE_CHOICES = (("Boolean", "Boolean"), ("Integer", "Integer"), ("Double", "Double"), ("String", "String"))
     device = models.ForeignKey(Device, null=False, on_delete=models.CASCADE)
     name = models.CharField(max_length=255)
     type = models.CharField(choices=TYPE_CHOICES)
@@ -497,12 +497,16 @@ class Property(models.Model):
         TIMEOUT_CONFIG = {
             'urllc': 0.30,       # 300ms - keep high throughput; eventual delivery is measured separately
             'embb': 0.50,        # 500ms - RTT ~50ms + TB processing + margin
-            'best_effort': 1.00  # 1000ms - RTT ~100ms + TB processing + generous margin
+            'best_effort': 1.00, # 1000ms - RTT ~100ms + TB processing + generous margin
+            'wifi_arena': 0.80,  # 800ms - RobAFIS arena Wi-Fi profile (80+/-40ms RTT)
+            'degraded_rf': 1.50, # 1500ms - RobAFIS degraded RF profile (220+/-90ms RTT)
         }
         RETRY_CONFIG = {
             'urllc': 1,          # 1 retry - avoid throughput collapse under contention
             'embb': 3,           # 3 retries - standard
             'best_effort': 2,    # 2 retries - less aggressive, accepts loss
+            'wifi_arena': 2,     # 2 retries - absorb transient Wi-Fi jitter
+            'degraded_rf': 3,    # 3 retries - tolerate packet loss on degraded RF
         }
 
         if m2s_perf_mode:
@@ -513,6 +517,13 @@ class Property(models.Model):
         retry_count = 0
         max_retries = RETRY_CONFIG.get(network_profile, 2)
         base_timeout = TIMEOUT_CONFIG.get(network_profile, 0.18)
+
+        env_timeout_override = os.getenv('M2S_RPC_TIMEOUT_S', '').strip()
+        if env_timeout_override:
+            base_timeout = float(env_timeout_override)
+        env_retries_override = os.getenv('M2S_RPC_RETRIES', '').strip()
+        if env_retries_override:
+            max_retries = int(env_retries_override)
         
         while retry_count <= max_retries:
             try:
@@ -759,11 +770,13 @@ class Property(models.Model):
     
     def get_value(self):
         if self.type == 'Boolean':
-            return True if self.value in ['True', 'true', True] else False
+            return str(self.value).strip().lower() in ('true', '1', 'yes')
         elif self.type == 'Integer':
             return int(self.value)
         elif self.type == 'Double':
             return Decimal(self.value)
+        elif self.type == 'String':
+            return '' if self.value is None else str(self.value)
         else:
             return self.value
 

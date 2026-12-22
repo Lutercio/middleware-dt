@@ -61,7 +61,7 @@ COPY entrypoint.sh /entrypoint.sh
 
 # Criar link simbolico para o modulo Python funcionar corretamente
 RUN ln -sfn /middleware-dt/middleware-dt /middleware-dt/middleware_dt && \
-    chmod +x /entrypoint.sh
+    sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
 EXPOSE 8000
 

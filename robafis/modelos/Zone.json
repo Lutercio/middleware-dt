@@ -1,0 +1,30 @@
+{
+  "@context": [
+    "dtmi:dtdl:context;3",
+    "dtmi:dtdl:extension:causal;1"
+  ],
+  "@id": "dtmi:robafis:colonyafis:Zone;1",
+  "@type": "Interface",
+  "displayName": "Zone",
+  "description": "Zona ou regiao operacional da colonia ColonyAFIS (ex.: habitat, jazida).",
+  "contents": [
+    {
+      "@type": "Property",
+      "name": "zoneState",
+      "schema": "string",
+      "description": "Estado operacional da zona (free, occupied, conflict_blocked)."
+    },
+    {
+      "@type": "Property",
+      "name": "occupiedBy",
+      "schema": "string",
+      "description": "Identificador do robo que ocupa a zona atualmente."
+    },
+    {
+      "@type": "Property",
+      "name": "occupancyDurationMs",
+      "schema": "double",
+      "description": "Duracao da ocupacao atual ou ultima ocupacao da zona em milissegundos."
+    }
+  ]
+}

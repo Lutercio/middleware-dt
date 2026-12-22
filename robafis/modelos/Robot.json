@@ -1,0 +1,78 @@
+{
+  "@context": [
+    "dtmi:dtdl:context;3",
+    "dtmi:dtdl:extension:causal;1"
+  ],
+  "@id": "dtmi:robafis:colonyafis:Robot;1",
+  "@type": "Interface",
+  "displayName": "Robot",
+  "description": "Robo autonomo ColonyAFIS (MegaPi) modelado com propriedades operacionais e causais.",
+  "contents": [
+    {
+      "@type": "Property",
+      "name": "missionState",
+      "schema": "string",
+      "description": "Estado atual da maquina de estados da missao."
+    },
+    {
+      "@type": "Property",
+      "name": "resourceType",
+      "schema": "string",
+      "description": "Recurso em manipulacao (water, energy, materials, none)."
+    },
+    {
+      "@type": "Property",
+      "name": "targetZone",
+      "schema": "string",
+      "description": "Zona alvo da tarefa atual."
+    },
+    {
+      "@type": "Property",
+      "name": "environmentState",
+      "schema": "string",
+      "description": "Estado ambiental observado (favorable, degraded, unknown)."
+    },
+    {
+      "@type": "Property",
+      "name": "motionState",
+      "schema": "string",
+      "description": "Estado fisico de movimento (moving, braking, immobilized)."
+    },
+    {
+      "@type": "Property",
+      "name": "faultReason",
+      "schema": "string",
+      "description": "Causa da ultima parada ou falha registrada."
+    },
+    {
+      "@type": "Property",
+      "name": "resumeRequired",
+      "schema": "boolean",
+      "description": "Indica se retomada explicita do operador e obrigatoria."
+    },
+    {
+      "@type": [
+        "Property",
+        "Causal"
+      ],
+      "name": "stopRequested",
+      "schema": "boolean",
+      "description": "Propriedade causal de solicitacao prioritaria de parada (< 3 s)."
+    },
+    {
+      "@type": [
+        "Property",
+        "Causal"
+      ],
+      "name": "missionActive",
+      "schema": "boolean",
+      "description": "Propriedade causal de partida/retomada explicita da missao."
+    },
+    {
+      "@type": "Relationship",
+      "name": "belongsTo",
+      "target": "dtmi:robafis:colonyafis:Colony;1",
+      "description": "Colonia a qual o robo pertence."
+    }
+  ]
+}
